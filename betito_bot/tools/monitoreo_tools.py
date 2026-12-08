@@ -3,6 +3,7 @@ import datetime
 from dotenv import load_dotenv
 from pymongo import MongoClient
 from pymongo.errors import ConnectionFailure, ConfigurationError, OperationFailure
+import re
 
 # Cargar variables de entorno desde el archivo .env
 load_dotenv()
@@ -78,7 +79,7 @@ class MonitoreoTools():
 
         desde = datetime.datetime.utcnow() - datetime.timedelta(minutes=minutos)
 
-        filtro_cultivo = {"cultivo": {"$regex": f"^{cultivo}$", "$options": "i"}}
+        filtro_cultivo = {"cultivo": {"$regex": f"^{re.escape(cultivo.strip())}$", "$options": "i"}}
 
         cursor = coleccion.find(
             {**filtro_cultivo, "fecha_hora": {"$gte": desde}}
@@ -121,6 +122,6 @@ if __name__ == "__main__":
     tools = MonitoreoTools()
     resultado = tools.check_connection()
     print(resultado)
-    ultimas = tools.get_ultimas_lecturas("Tomate")
+    ultimas = tools.get_ultimas_lecturas("tomate")
     print(ultimas)
     tools.close_connection()

@@ -68,6 +68,7 @@ class ToolAgent(BaseAgent):
             return func(**args)
         except Exception as e:  # el modelo debe ver el fallo, no el programa caerse
             return {"error": f"{type(e).__name__}: {e}"}
+        
 
     def _emitir(self, on_event: OnEvento | None, tipo: str, **datos) -> None:
         if on_event is not None:

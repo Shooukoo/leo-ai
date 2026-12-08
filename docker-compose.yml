@@ -2,10 +2,6 @@ x-app: &app
   build: .
   env_file:
     - .env
-  environment:
-    MONGO_URI: mongodb://mongo:27017/
-    MONGO_DB_NAME: LEO_AI
-    MONGO_COLLECTION_LECTURAS: LEO_AI
   depends_on:
     mongo:
       condition: service_healthy

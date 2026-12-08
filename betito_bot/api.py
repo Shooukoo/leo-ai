@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 from betito_bot.agents.eventos import Evento
 from betito_bot.orchestrator.router import AgenteDesconocido, Orchestrator
 
+from fastapi.middleware.cors import CORSMiddleware
 
 class ChatPeticion(BaseModel):
     mensaje: str = Field(min_length=1, description="Pregunta del usuario. Acepta `@agente` al inicio.")
@@ -121,11 +122,27 @@ def create_app(orchestrator: Orchestrator | None = None) -> FastAPI:
 
 app = create_app()
 
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://localhost:5174"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 
 def main() -> None:
     import uvicorn
 
     uvicorn.run(app, host=os.getenv("API_HOST", "127.0.0.1"), port=int(os.getenv("API_PORT", "8000")))
+
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
+DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+if DIST.exists():
+    app.mount("/", StaticFiles(directory=DIST, html=True), name="dashboard")
 
 
 if __name__ == "__main__":
