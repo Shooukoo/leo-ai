@@ -1,4 +1,5 @@
 import os
+import re
 import datetime
 from dotenv import load_dotenv
 from pymongo import MongoClient
@@ -7,6 +8,8 @@ import re
 
 # Cargar variables de entorno desde el archivo .env
 load_dotenv()
+
+MAX_MINUTOS = 7 * 24 * 60  # una semana
 
 
 class MonitoreoTools():
@@ -77,6 +80,7 @@ class MonitoreoTools():
         db = self.get_db()
         coleccion = db[self.COLLECTION_NAME]
 
+        minutos = max(1, min(int(minutos), MAX_MINUTOS))
         desde = datetime.datetime.utcnow() - datetime.timedelta(minutes=minutos)
 
         filtro_cultivo = {"cultivo": {"$regex": f"^{re.escape(cultivo.strip())}$", "$options": "i"}}
